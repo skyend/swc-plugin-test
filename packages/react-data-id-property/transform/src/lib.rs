@@ -1,6 +1,6 @@
 // Config enum, Options struct는 동일
 use chrono::{DateTime, Utc};
-use rand::Rng;
+use rand::{prelude::StdRng, Rng, SeedableRng};
 use serde::Deserialize;
 use swc_atoms::Atom;
 use swc_ecma_ast::*;
@@ -58,17 +58,18 @@ impl TraceIdProperties {
         self.counter
     }
 
-    fn get_id() -> String {
+    fn get_id(&mut self) -> String {
         let now_utc: DateTime<Utc> = Utc::now();
         let timestamp_nanos = now_utc.timestamp_nanos_opt().unwrap_or(0);
 
         let mut rng = rand::thread_rng();
-        let random_int = rng.gen_range(1..=100000000);
+        let mut r = StdRng::seed_from_u64(self.get_count() + rng.gen_range(1..=100000));
+        let random_int = r.gen_range(1..=100000);
 
         let tsStr = timestamp_nanos.to_string();
         let randomStr = random_int.to_string();
 
-        let message = format!("{}_{}", tsStr, randomStr);
+        let message = format!("{}_{}_{}", tsStr, randomStr, self.get_count());
         message
     }
 }
