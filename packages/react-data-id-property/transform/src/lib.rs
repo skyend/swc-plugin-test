@@ -1,10 +1,13 @@
 // Config enum, Options struct는 동일
-use chrono::{DateTime, Utc};
-use rand::{prelude::StdRng, Rng, SeedableRng};
+// use chrono::{DateTime, Utc};
+// use rand::{prelude::StdRng, Rng, SeedableRng};
 use serde::Deserialize;
 use swc_atoms::Atom;
 use swc_ecma_ast::*;
-use swc_ecma_visit::Fold; // Fold만 필요
+use swc_ecma_visit::Fold;
+use uuid::Uuid;
+// use std::thread;
+// use thread_id;
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(untagged)]
@@ -58,20 +61,20 @@ impl TraceIdProperties {
         self.counter
     }
 
-    fn get_id(&mut self) -> String {
-        let now_utc: DateTime<Utc> = Utc::now();
-        let timestamp_nanos = now_utc.timestamp_nanos_opt().unwrap_or(0);
-
-        let mut rng = rand::thread_rng();
-        let mut r = StdRng::seed_from_u64(self.get_count() + rng.gen_range(1..=100000));
-        let random_int = r.gen_range(1..=100000);
-
-        let tsStr = timestamp_nanos.to_string();
-        let randomStr = random_int.to_string();
-
-        let message = format!("{}_{}_{}", tsStr, randomStr, self.get_count());
-        message
-    }
+    // fn get_id(&mut self) -> String {
+    //     let now_utc: DateTime<Utc> = Utc::now();
+    //     let timestamp_nanos = now_utc.timestamp_nanos_opt().unwrap_or(0);
+    //
+    //     let mut rng = rand::thread_rng();
+    //     let mut r = StdRng::seed_from_u64(self.get_count() +
+    // rng.gen_range(1..=100000));     let random_int = r.gen_range(1..=100000);
+    //
+    //     let tsStr = timestamp_nanos.to_string();
+    //     let randomStr = random_int.to_string();
+    //
+    //     let message = format!("{}_{}_{}", tsStr, randomStr, self.get_count());
+    //     message
+    // }
 }
 
 impl Fold for TraceIdProperties {
@@ -95,6 +98,10 @@ impl Fold for TraceIdProperties {
             return el;
         }
 
+        let uuid = Uuid::new_v4();
+        let id = format!("{}_{}", uuid, self.get_count());
+        // let id = format!("{}_{}_{}", thread_id::get(), uuid, self.get_count());
+
         let attr = JSXAttr {
             span: el.span,
             name: JSXAttrName::Ident(Ident {
@@ -104,7 +111,7 @@ impl Fold for TraceIdProperties {
             }),
             value: Some(JSXAttrValue::Lit(Lit::Str(Str {
                 span: el.span,
-                value: Atom::from(TraceIdProperties::get_id()).into(),
+                value: Atom::from(id).into(),
                 raw: None,
             }))),
         };

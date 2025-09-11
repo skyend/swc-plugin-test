@@ -25,6 +25,8 @@ swc_cached     = { workspace = true }
 swc_common     = { workspace = true }
 swc_ecma_ast   = { workspace = true }
 swc_ecma_visit = { workspace = true }
+uuid           = { workspace = true }
+
 
 [dev-dependencies]
 swc_ecma_parser             = { workspace = true }
