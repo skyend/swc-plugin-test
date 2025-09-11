@@ -1,6 +1,6 @@
 {
   "name": "swc-plugin-react-data-id-property",
-  "version": "0.91.0.1",
+  "version": "0.91.1",
   "publishConfig": {
     "access": "public"
   },
