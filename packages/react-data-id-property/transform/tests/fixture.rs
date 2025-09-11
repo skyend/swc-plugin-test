@@ -28,6 +28,7 @@ fn fixture(input: PathBuf) {
                     if input.to_string_lossy().contains("custom") {
                         react_data_id_property::Config::WithOptions(Options {
                             property: "data-key".into(),
+                            asTail: false,
                         })
                     } else {
                         react_data_id_property::Config::All(true)

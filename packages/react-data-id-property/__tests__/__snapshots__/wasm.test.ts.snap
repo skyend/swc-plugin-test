@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Should load react-remove-properties wasm plugin correctly 1`] = `
+exports[`Should load react-data-id-property wasm plugin correctly 1`] = `
 "export default function Home() {
     return /*#__PURE__*/ React.createElement("div", {
         "data-custom": "1a"

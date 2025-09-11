@@ -1,9 +1,8 @@
 {
-  "name": "@swc/plugin-react-data-id-property",
-  "version": "0.1.4",
+  "name": "swc-plugin-react-data-id-property",
+  "version": "0.91.0.1",
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "description": "SWC plugin for https://www.npmjs.com/package/babel-plugin-react-data-id-property",
   "main": "swc_plugin_react_data_id_property.wasm",
@@ -13,14 +12,14 @@
     "build:debug": "cargo build -p swc_plugin_react_data_id_property --target wasm32-wasip1 && cp ../../target/wasm32-wasip1/debug/swc_plugin_react_data_id_property.wasm .",
     "test": "pnpm run build:debug && vitest run --testTimeout=0"
   },
-  "homepage": "https://swc.rs",
+  "homepage": "https://github.com/skyend/swc-plugin-react-data-id-property",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/swc-project/plugins.git",
+    "url": "git+https://github.com/skyend/swc-plugin-react-data-id-property",
     "directory": "packages/react-data-id-property"
   },
   "bugs": {
-    "url": "https://github.com/swc-project/plugins/issues"
+    "url": "https://github.com/skyend/swc-plugin-react-data-id-property/issues"
   },
   "author": "한승훈 <runeweaver2@gmail.com>",
   "keywords": [],

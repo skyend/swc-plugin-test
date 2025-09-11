@@ -5,9 +5,13 @@ import url from "node:url";
 
 const pluginName = "swc_plugin_react_data_id_property.wasm";
 
-const transformCode = async (code: string, options = {
-  property: "data-cdp-id",
-}) => {
+const transformCode = async (
+  code: string,
+  options = {
+    property: "cdp-id",
+    asTail: false,
+  },
+) => {
   return transform(code, {
     jsc: {
       parser: {
@@ -32,7 +36,7 @@ const transformCode = async (code: string, options = {
   });
 };
 
-test("Should load react-remove-properties wasm plugin correctly", async () => {
+test("Should load react-data-id-property wasm plugin correctly", async () => {
   const input = `export default function Home() {
   return (
     <div data-test-id="1" data-custom="1a">
