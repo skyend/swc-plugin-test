@@ -1,8 +1,10 @@
+// Config enum, Options struct는 동일
+use chrono::{DateTime, Utc};
+use rand::Rng;
 use serde::Deserialize;
 use swc_atoms::Atom;
 use swc_ecma_ast::*;
 use swc_ecma_visit::Fold; // Fold만 필요
-                          // Config enum, Options struct는 동일
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(untagged)]
@@ -50,16 +52,48 @@ struct TraceIdProperties {
     asTail: bool,
     counter: u64,
 }
-
 impl TraceIdProperties {
     fn get_count(&mut self) -> u64 {
         self.counter += 1;
         self.counter
     }
+
+    fn get_id() -> String {
+        let now_utc: DateTime<Utc> = Utc::now();
+        let timestamp_nanos = now_utc.timestamp_nanos_opt().unwrap_or(0);
+
+        let mut rng = rand::thread_rng();
+        let random_int = rng.gen_range(1..=100000000);
+
+        let tsStr = timestamp_nanos.to_string();
+        let randomStr = random_int.to_string();
+
+        let message = format!("{}_{}", tsStr, randomStr);
+        message
+    }
 }
 
 impl Fold for TraceIdProperties {
     fn fold_jsx_opening_element(&mut self, mut el: JSXOpeningElement) -> JSXOpeningElement {
+        let skip = match &el.name {
+            JSXElementName::JSXMemberExpr(member) => {
+                member
+                    .obj
+                    .as_ident()
+                    .map(|id| id.sym == *"React")
+                    .unwrap_or(false)
+                    && member.prop.sym == *"Fragment"
+            }
+
+            JSXElementName::Ident(id) => id.sym == *"Fragment",
+
+            _ => false,
+        };
+
+        if skip {
+            return el;
+        }
+
         let attr = JSXAttr {
             span: el.span,
             name: JSXAttrName::Ident(Ident {
@@ -69,7 +103,7 @@ impl Fold for TraceIdProperties {
             }),
             value: Some(JSXAttrValue::Lit(Lit::Str(Str {
                 span: el.span,
-                value: Atom::from(self.get_count().to_string()).into(),
+                value: Atom::from(TraceIdProperties::get_id()).into(),
                 raw: None,
             }))),
         };

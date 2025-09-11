@@ -43,6 +43,10 @@ test("Should load react-data-id-property wasm plugin correctly", async () => {
       <div data-custom="2">
         <h1 data-testid="3">Hello World!</h1>
       </div>
+      
+      <>
+       <h1 data-testid="4">Hello World!</h1>
+      </>
     </div>
   );
 }
